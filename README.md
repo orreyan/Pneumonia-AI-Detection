@@ -1,145 +1,117 @@
-# 🧠 Pneumonia Detection using AI and Logical Programming
+# Pneumonia Detection with a CNN and Prolog Rules
 
-A powerful AI-driven healthcare tool that detects pneumonia from chest X-ray images using a convolutional neural network (CNN) built with TensorFlow, integrated with a Prolog-based logic system for simple medical advice.
-
-<div align="center">
-  <img src="https://img.shields.io/badge/python-3.11-blue" />
-  <img src="https://img.shields.io/badge/framework-streamlit-orange" />
-  <img src="https://img.shields.io/badge/status-active-brightgreen" />
-</div>
+A university project for a Programming Paradigms course. It detects pneumonia in chest X-ray images with a **convolutional neural network** built in TensorFlow/Keras, then passes the result to a **Prolog** rule base that returns a short recommendation. The project is built to show procedural, object-oriented, and logic programming working together in one system.
 
 ---
 
-## 💡 Project Description
+## Technology
 
-This is a university project that explores multiple programming paradigms:
-
--  🧮 **Procedural** (Data preprocessing with `ImageDataGenerator`)
--  🧱 **Object-Oriented** (CNN model wrapped in a Python class)
--  🧠 **Logical** (Medical recommendations using Prolog)
-
-It trains a model and uses it to analyze lung X-ray images and determine the probability of pneumonia, and then provides rule-based guidance using logical programming.
-
----
-
-## 📦 Features
-
--  Upload chest X-ray images for instant prediction
--  Intuitive web interface using Streamlit
--  Real-time model inference
--  Simple Prolog-based medical guidance
--  Designed to be easy to run and extend
+| Area | Technology |
+| --- | --- |
+| Languages | Python 3, Prolog |
+| Machine Learning | TensorFlow / Keras |
+| Logic Engine | SWI-Prolog |
+| Evaluation | scikit-learn, NumPy |
+| Interface | Streamlit |
+| Dataset | [Chest X-Ray Images (Pneumonia), Kaggle](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia) |
 
 ---
 
-## 📁 Dataset Used
+## How It Works
 
-[Kaggle Chest X-Ray Images (Pneumonia)](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia)
+1. **Preprocessing.** X-ray images are loaded from the dataset folders, converted to grayscale, resized to 150 x 150, normalised, and augmented with Keras `ImageDataGenerator`.
+2. **Classification.** A CNN outputs the probability that the image shows pneumonia.
+3. **Reasoning.** The prediction (`yes` or `no`) is sent to SWI-Prolog, which applies the rules in `rules.pl` and returns advice.
+4. **Evaluation.** Predictions on the test set are scored with a classification report (precision, recall, F1) and a confusion matrix.
 
 ---
 
-## 🚀 Getting Started
+## Model Architecture
 
-### Prerequisites
+`PneumoniaClassifier` in `src/model.py` wraps a Keras `Sequential` model:
 
-Make sure you have **Python 3.10+** installed.
+| Layer | Details |
+| --- | --- |
+| Input | 150 x 150 x 1 (grayscale) |
+| Conv2D + MaxPooling | 32 filters, 3 x 3, ReLU |
+| Conv2D + MaxPooling | 64 filters, 3 x 3, ReLU |
+| Conv2D + MaxPooling | 128 filters, 3 x 3, ReLU |
+| Flatten + Dense | 128 units, ReLU |
+| Dropout | 0.5 |
+| Output | 1 unit, sigmoid |
 
-> 📌 Optional: [Install SWI-Prolog](https://www.swi-prolog.org/Download.html) if you want to run the logic engine.
+Trained with the Adam optimiser and binary cross-entropy loss.
 
-### 1. Clone the repository
+---
+
+## Programming Paradigms
+
+| Paradigm | Where it appears |
+| --- | --- |
+| Procedural | Data loading, augmentation, and the test script run as a sequence of steps |
+| Object-Oriented | `PneumoniaClassifier` holds model building, training, evaluation, and prediction |
+| Logic | `rules.pl` maps the model's output to a recommendation |
+| Event-Driven | The Streamlit interface reacts to image uploads and button clicks |
+
+---
+
+## Project Structure
 
 ```
-git clone https://github.com/your-username/pneumonia-ai.git
-cd pneumonia-ai
+src/
+  model.py              CNN classifier class
+  evaluation.py         Classification report and confusion matrix
+  prolog_interface.py   Runs SWI-Prolog queries from Python
+  rules.pl              Prolog recommendation rules
+  test.py               Loads a saved model and evaluates it on the test set
+Evaluation & Documentation.docx   Project report
+requirements.txt
 ```
 
-### 2. Set Up a Virtual Environment (Optional but Recommended)
+---
 
-```
+## Sample Output
+
+| Image | Probability | Prediction | Advice |
+| --- | --- | --- | --- |
+| person1_virus_6.jpeg | 0.89 | Pneumonia | Further medical attention is advised. |
+| person2_bacteria.jpeg | 0.12 | Normal | Continue regular monitoring. |
+
+---
+
+## Running Locally
+
+Requires Python 3.10 or later and [SWI-Prolog](https://www.swi-prolog.org/Download.html) (the `swipl` command must be on your PATH).
+
+```bash
+git clone https://github.com/orreyan/Pneumonia-AI-Detection.git
+cd Pneumonia-AI-Detection
 python -m venv venv
-# Activate it:
-venv\Scripts\activate     # On Windows
-# OR
-source venv/bin/activate  # On macOS/Linux
-```
-
-### 3. Install Requirements
-
-```
+source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 4. Run the Streamlit App
+Download the dataset from Kaggle and place it at `data/chest_xray/`, then evaluate a trained model:
 
-```
-streamlit run app.py
-```
-
-## 📸 How to Use
-
--  Launch the app using the command above.
--  Your browser will open a local Streamlit web interface.
--  Upload one or more lung X-ray images (JPG or PNG format).
--  Click "Run AI".
-
-## 📦 Technologies Used
-
--  Category Tools/Frameworks
--  Language Python, Prolog
--  Machine Learning TensorFlow / Keras
--  GUI/Web Interface Streamlit
--  Image Processing Keras ImageDataGenerator
--  Logic Programming SWI-Prolog
--  Utilities NumPy, scikit-learn, PIL
-
-## 🗂️ Project Structure
-
-```
-📦 pneumonia-ai
-├── src/
-│ ├── preprocessing.py
-│ ├── model.py
-│ ├── evaluation.py
-│ ├── predict_single.py
-│ ├── prolog_interface.py
-│ ├── app.py
-│ └── rules.pl
-├── saved_model/
-│ └── pneumonia_model.h5
-├── data/
-│ └── chest_xray/ (dataset directory)
-├── requirements.txt
-├── README.md
+```bash
+python src/test.py
 ```
 
-## 📊 Sample Output
+The trained model is expected at `saved_models/pneumonia_model.h5`.
 
-Image Name | Probability | Prediction | Logical Advice
-person1_virus_6.jpeg | 0.89 | Pneumonia | Seek further medical evaluation.
-person2_bacteria.jpeg | 0.12 | Normal | Continue routine health monitoring.
+---
 
-## 📈 Future Improvements
+## Limitations
 
--  Support for additional image formats and resolutions
--  Advanced GUI with multiple views and image previews
--  REST API for integration with external systems
--  Better logic engine for more complex diagnoses
+- Binary classification only (Normal vs Pneumonia).
+- Trained on a single dataset, so accuracy may drop on X-rays from other sources.
+- The Prolog rules are intentionally simple.
+- Runs locally only.
 
-## 🧪 For Developers
+This is an academic project and is not a medical device. It must not be used for real diagnosis.
 
-If you wish to retrain or fine-tune the model:
+---
 
--  Download the dataset from Kaggle and place it under /data/chest_xray/.
--  Use main.py in the src/ folder to train a new model.
+## Author
 
-Save the model using:
-
-```
-model.save("saved_models/pneumonia_model.h5")
-```
-
--  The Streamlit app will automatically use the saved model.
-
-## 📝 License
-
-This project is licensed for academic and educational purposes only.
+**Reyan Fethi**
